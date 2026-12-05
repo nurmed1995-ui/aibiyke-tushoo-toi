@@ -1,12 +1,13 @@
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+import { TAP } from "../script";
 import { CLAMP, Deck, Lamp, Layer, NoteStream, Scene, Sky } from "../common";
 import { Death, EYES, mixEyes } from "../characters";
 
 // 35–40 s: the joke beat. Death taps along, then glances at us, a bit embarrassed.
 export const FootTapScene: React.FC = () => {
   const f = useCurrentFrame();
-  const tap = Math.abs(Math.sin((f / 15) * Math.PI));
+  const tap = Math.abs(Math.sin((f / TAP) * Math.PI));
   const toCam = interpolate(f, [72, 84], [0, 1], CLAMP);
   const eyes = mixEyes(
     EYES.happy,

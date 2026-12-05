@@ -13,7 +13,8 @@ import { IcebergScene } from "./scenes/Iceberg";
 import { OutroScene } from "./scenes/Outro";
 import { PanicScene } from "./scenes/Panic";
 import { UntilEndScene } from "./scenes/UntilEnd";
-import { LINES, SCENES, sceneStart, SOUNDS, TOTAL, XFADE } from "./script";
+import hits from "../public/sound/hits.json" with { type: "json" };
+import { LINES, SCENES, sceneStart, SILENCE, SOUNDS, TOTAL, XFADE } from "./script";
 
 // Film look on top of everything: vignette plus flickering grain.
 const FilmLook: React.FC = () => {
@@ -64,7 +65,8 @@ const duck = (f: number) => {
 
 const Sound: React.FC<{ s: (typeof SOUNDS)[number]; from: number }> = ({ s, from }) => {
   const music = s.kind === "music";
-  const len = s.len ?? Math.round(s.sec * 30);
+  const full = s.len ?? Math.round(s.sec * 30);
+  const len = from < SILENCE ? Math.min(full, SILENCE - from) : full;
   return (
     <Sequence name={s.file} from={from} durationInFrames={len} layout="none">
       <Audio
@@ -72,7 +74,7 @@ const Sound: React.FC<{ s: (typeof SOUNDS)[number]; from: number }> = ({ s, from
         volume={(f) =>
           music
             ? s.vol * duck(from + f) * interpolate(f, [0, 12, len - 10, len], [0, 1, 1, 0], CLAMP)
-            : s.vol
+            : s.vol * interpolate(f, [len - (s.fadeOut ?? 3), len], [1, 0], CLAMP)
         }
       />
     </Sequence>
@@ -115,7 +117,8 @@ export const TitanicShort: React.FC = () => {
       <Captions />
       {SOUNDS.flatMap((s) =>
         [s.at].flat().map((at) => {
-          const from = sceneStart(s.scene) + at;
+          const hit = (hits as Record<string, number>)[s.file] ?? 0;
+          const from = sceneStart(s.scene) + at - Math.round(hit * 30);
           return <Sound key={`${s.file}-${at}`} s={s} from={from} />;
         }),
       )}

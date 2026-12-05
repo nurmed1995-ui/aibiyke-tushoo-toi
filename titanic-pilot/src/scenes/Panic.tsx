@@ -1,6 +1,7 @@
 import React from "react";
 import {
   AbsoluteFill,
+  Easing,
   interpolate,
   random,
   Sequence,
@@ -69,41 +70,92 @@ const Lifeboat: React.FC<{ x: number; y: number; scale?: number }> = ({
   </svg>
 );
 
-const Rocket: React.FC<{ at: number; x: number }> = ({ at, x }) => {
+// A distress socket signal, as fired from Titanic: a spark trail climbs, one white flash lights the
+// whole deck, then a handful of white stars drift down slowly and burn out. Not a festive firework.
+const RISE = 18;
+const Rocket: React.FC<{ at: number; x: number; top: number }> = ({ at, x, top }) => {
   const f = useCurrentFrame();
   const t = f - at;
-  if (t < 0 || t > 70) return null;
-  const rise = Math.min(1, t / 18);
-  const burst = Math.max(0, (t - 18) / 52);
+  if (t < 0 || t > 120) return null;
+  const base = 900;
+  const headY = (k: number) =>
+    base - (base - top) * Easing.out(Easing.quad)(Math.min(1, Math.max(0, k) / RISE));
+  const b = t - RISE; // frames since the burst
+  const flash = b >= 0 ? Math.exp(-b / 7) : 0;
+  const id = `rk${at}`;
   return (
-    <svg width={W} height={1920} style={{ position: "absolute" }}>
-      {rise < 1 && (
-        <line
-          x1={x}
-          y1={900}
-          x2={x}
-          y2={900 - rise * 620}
-          stroke="#fff"
-          strokeWidth={4}
-          opacity={0.8}
+    <AbsoluteFill>
+      <AbsoluteFill
+        style={{
+          mixBlendMode: "screen",
+          background: `radial-gradient(circle at ${x}px ${top}px, rgba(235,242,255,${0.6 * flash}) 0%, rgba(190,210,255,${0.22 * flash}) 30%, rgba(0,0,0,0) 80%)`,
+        }}
+      />
+      <svg width={W} height={1920} style={{ position: "absolute", overflow: "visible" }}>
+        <defs>
+          <filter id={id} x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="5" />
+          </filter>
+        </defs>
+        {/* smoke left by the climb, drifting with the wind */}
+        <path
+          d={`M ${x} ${base} Q ${x + 4 + t * 0.3} ${(base + top) / 2} ${x + 10 + t * 0.6} ${headY(t)}`}
+          stroke="#aab3c8"
+          strokeWidth={5 + t * 0.08}
+          fill="none"
+          opacity={interpolate(t, [0, RISE, 110], [0.35, 0.3, 0], CLAMP)}
+          filter={`url(#${id})`}
         />
-      )}
-      {burst > 0 &&
-        new Array(22).fill(0).map((_, i) => {
-          const a = (i / 22) * Math.PI * 2;
-          const d = 40 + burst * 190;
-          return (
-            <circle
-              key={i}
-              cx={x + Math.cos(a) * d}
-              cy={280 + Math.sin(a) * d + burst * burst * 120}
-              r={5}
-              fill="#fff"
-              opacity={1 - burst}
-            />
-          );
-        })}
-    </svg>
+        {/* the climbing head and the sparks it sheds */}
+        {t < RISE + 8 &&
+          new Array(16).fill(0).map((_, i) => {
+            const born = i * 1.2;
+            const age = t - born;
+            if (age < 0 || born > RISE) return null;
+            const life = 1 - age / 8;
+            if (life <= 0) return null;
+            return (
+              <circle
+                key={i}
+                cx={x + (random(`${id}sx${i}`) - 0.5) * 10 + (random(`${id}vx${i}`) - 0.5) * age * 3}
+                cy={headY(born) + age * age * 0.5}
+                r={2 + life * 2}
+                fill="#fff4dc"
+                opacity={life * (0.6 + 0.4 * random(`${id}fl${i}-${f}`))}
+              />
+            );
+          })}
+        {t < RISE && <circle cx={x} cy={headY(t)} r={6} fill="#fff" />}
+        {/* burst core */}
+        {b >= 0 && b < 12 && (
+          <circle cx={x} cy={top} r={24 + b * 1.5} fill="#ffffff" opacity={flash * flash} filter={`url(#${id})`} />
+        )}
+        {/* the stars: thrown out a little, then falling slowly with a short glowing trail */}
+        {b >= 0 &&
+          new Array(9).fill(0).map((_, i) => {
+            const a = random(`${id}a${i}`) * Math.PI * 2;
+            const sp = 5 + random(`${id}s${i}`) * 9;
+            const pos = (k: number) => {
+              const d = (1 - Math.pow(0.86, k)) / (1 - 0.86);
+              return [x + Math.cos(a) * sp * d, top + Math.sin(a) * sp * d * 0.8 + k * 1.1];
+            };
+            const life =
+              interpolate(b, [0, 55 + random(`${id}l${i}`) * 35], [1, 0], CLAMP) *
+              interpolate(b, [2, 8], [0, 1], CLAMP); // hidden inside the flash at first
+            if (life <= 0) return null;
+            const [cx, cy] = pos(b);
+            const [px, py] = pos(Math.max(0, b - 5));
+            const flick = 0.7 + 0.3 * random(`${id}f${i}-${f}`);
+            return (
+              <g key={i} opacity={life * flick}>
+                <line x1={px} y1={py} x2={cx} y2={cy} stroke="#e8eeff" strokeWidth={3} strokeLinecap="round" opacity={0.5} />
+                <circle cx={cx} cy={cy} r={12} fill="#dfe8ff" opacity={0.5} filter={`url(#${id})`} />
+                <circle cx={cx} cy={cy} r={4} fill="#ffffff" />
+              </g>
+            );
+          })}
+      </svg>
+    </AbsoluteFill>
   );
 };
 
@@ -120,8 +172,9 @@ export const PanicScene: React.FC = () => {
             <Layer depth={0.2} dur={192}>
               <Sky seed="s3" horizon={1000} />
             </Layer>
-            <Rocket at={30} x={300} />
-            <Rocket at={120} x={760} />
+            <Rocket at={30} x={300} top={280} />
+            {/* bursts lower and closer, so it stays in frame during the push-in on the lifeboat */}
+            <Rocket at={120} x={420} top={520} />
             <Layer depth={0.5} dur={192}>
               <Lifeboat x={250} y={860} />
               <Lifeboat x={830} y={860} />

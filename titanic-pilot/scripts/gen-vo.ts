@@ -1,12 +1,16 @@
-// Generates one voiceover clip per script line into public/vo/NN.mp3 with ElevenLabs.
-// Run: ELEVENLABS_API_KEY=... node scripts/gen-vo.ts
+// Generates one voiceover clip per script line into <public dir>/vo/NN.mp3 with ElevenLabs.
+// Run: ELEVENLABS_API_KEY=... node scripts/gen-vo.ts [script.ts] [public dir]   (default: the Titanic short)
 import {mkdirSync, writeFileSync} from "node:fs";
-import {LINES} from "../src/script.ts";
+import {resolve} from "node:path";
+import {pathToFileURL} from "node:url";
+
+const [script = "src/script.ts", out = "public"] = process.argv.slice(2);
+const {LINES} = (await import(pathToFileURL(resolve(script)).href)) as {LINES: {text: string}[]};
 
 const seconds: number[] = [];
 
 const VOICE = "JBFqnCBsd6RMkjVDRZzb"; // "George": warm British narrator, picked for Death
-mkdirSync("public/vo", {recursive: true});
+mkdirSync(`${out}/vo`, {recursive: true});
 
 for (const [i, line] of LINES.entries()) {
   const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE}?output_format=mp3_44100_128`, {
@@ -23,8 +27,8 @@ for (const [i, line] of LINES.entries()) {
   });
   if (!res.ok) throw new Error(`line ${i}: HTTP ${res.status} ${await res.text()}`);
   const mp3 = Buffer.from(await res.arrayBuffer());
-  writeFileSync(`public/vo/${String(i).padStart(2, "0")}.mp3`, mp3);
+  writeFileSync(`${out}/vo/${String(i).padStart(2, "0")}.mp3`, mp3);
   seconds.push(+((mp3.length * 8) / 128000).toFixed(2)); // 128 kbps CBR, so size gives duration
   console.log("ok", i, line.text);
 }
-writeFileSync("public/vo/durations.json", JSON.stringify(seconds));
+writeFileSync(`${out}/vo/durations.json`, JSON.stringify(seconds));

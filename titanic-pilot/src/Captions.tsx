@@ -1,11 +1,11 @@
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { CLAMP, EASE, PAL } from "./common";
-import { LINES } from "./script";
+import type { Line } from "./story";
 
-export const Captions: React.FC = () => {
+export const Captions: React.FC<{ lines: Line[] }> = ({ lines }) => {
   const f = useCurrentFrame();
-  const line = LINES.find((l) => f >= l.from && f < l.to);
+  const line = lines.find((l) => f >= l.from && f < l.to);
   if (!line) return null;
   const local = f - line.from;
   const len = line.to - line.from;

@@ -1,7 +1,8 @@
 import durations from "../public/vo/durations.json" with {type: "json"};
+import {makeTimeline, type RawLine, type SoundCue} from "./story.ts";
 
-// Scene lengths in frames (30 fps). Each scene but the last also overlaps the next by XFADE.
-export const XFADE = 15;
+// Scene lengths in frames (30 fps).
+export {XFADE} from "./story.ts";
 export const SCENES = [
   {name: "Hook", dur: 175},
   {name: "Iceberg", dur: 295},
@@ -13,19 +14,8 @@ export const SCENES = [
   {name: "Outro", dur: 150},
 ] as const;
 
-export const sceneStart = (name: string) => {
-  let t = 0;
-  for (const s of SCENES) {
-    if (s.name === name) return t;
-    t += s.dur;
-  }
-  throw new Error(`no scene ${name}`);
-};
-
-export const TOTAL = SCENES.reduce((a, s) => a + s.dur, 0);
-
-// Script lines: `at` is the frame inside the scene where the voice starts. `hl` words glow warm.
-const RAW: {scene: string; at: number; text: string; hl?: string[]}[] = [
+// Script lines.
+const RAW: RawLine[] = [
   {scene: "Hook", at: 4, text: "That night, I came for fifteen hundred people.", hl: ["fifteen", "hundred"]},
   {scene: "Hook", at: 92, text: "Eight of them… made me wait.", hl: ["Eight", "wait."]},
   {scene: "Iceberg", at: 5, text: "April 14th, 1912. 11:40 PM."},
@@ -50,37 +40,16 @@ const RAW: {scene: string; at: number; text: string; hl?: string[]}[] = [
   {scene: "Outro", at: 60, text: "That one… I still hum.", hl: ["hum."]},
 ];
 
-// Global timeline: a caption stays up while its clip plays, plus a short hold, never past the next line.
-const froms = RAW.map((l) => sceneStart(l.scene) + l.at);
-export const LINES = RAW.map((l, i) => {
-  const next = froms[i + 1] ?? TOTAL;
-  const end = froms[i] + Math.ceil(durations[i] * 30);
-  if (end > next) throw new Error(`Voice line ${i} runs ${end - next} frames into the next one: move it in script.ts`);
-  return {...l, from: froms[i], to: Math.min(end + 8, next)};
-});
+export const {sceneStart, total: TOTAL, lines: LINES} = makeTimeline(SCENES, RAW, durations);
 
 // Frames per beat of band.mp3 (measured at 153.75 BPM); Death's foot taps on every beat in FootTap.tsx.
 // shortcut: measured by hand for this clip; after making a new band.mp3, measure its tempo and first beat again.
 export const TAP = 1800 / 153.75;
 
-// Music and sound effects, made by scripts/gen-sound.ts. `at` is a frame inside the scene,
-// `sec` the clip length asked from ElevenLabs, `len` how many frames of it to play (default: all).
-// `hit`: the clip's first loud moment lands on `at` (gen-sound.ts measures it into hits.json).
 // Every sound that starts before this frame stops on it: the Panic scene cuts to silence on Death's face.
 export const SILENCE = sceneStart("Panic") + 180;
 
-export const SOUNDS: {
-  file: string;
-  kind: "music" | "sfx";
-  scene: string;
-  at: number | number[];
-  sec: number;
-  len?: number;
-  vol: number;
-  hit?: boolean;
-  fadeOut?: number;
-  prompt: string;
-}[] = [
+export const SOUNDS: SoundCue[] = [
   {file: "dread", kind: "music", scene: "Hook", at: 0, sec: 23, len: 650, vol: 0.55,
     prompt: "Dark cinematic underscore for a historical drama. Low sustained cello and double bass drone, a slow muffled timpani pulse like a heartbeat, distant high violin harmonics, cold and ominous, tension slowly building and growing louder toward the end. No melody, no drum kit, no vocals."},
   {file: "band", kind: "music", scene: "Panic", at: 217, // puts a beat on the first foot tap

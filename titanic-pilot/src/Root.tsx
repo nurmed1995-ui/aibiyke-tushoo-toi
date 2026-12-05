@@ -1,46 +1,34 @@
 import React from "react";
 import { Composition, Folder } from "remotion";
 import { H, W } from "./common";
-import { BandScene } from "./scenes/Band";
-import { BillScene } from "./scenes/Bill";
-import { FootTapScene } from "./scenes/FootTap";
-import { HookScene } from "./scenes/Hook";
-import { IcebergScene } from "./scenes/Iceberg";
-import { OutroScene } from "./scenes/Outro";
-import { PanicScene } from "./scenes/Panic";
-import { UntilEndScene } from "./scenes/UntilEnd";
-import { SCENES, TOTAL, XFADE } from "./script";
-import { TitanicShort } from "./TitanicShort";
+import type { Story } from "./Short";
+import { titanic, TitanicShort } from "./TitanicShort";
+import { XFADE } from "./story";
 
-const COMPS = { HookScene, IcebergScene, PanicScene, BandScene, FootTapScene, UntilEndScene, BillScene, OutroScene };
-const scenes = SCENES.map((s, i) => ({
-  id: s.name,
-  component: COMPS[`${s.name}Scene`],
-  d: s.dur + (i < SCENES.length - 1 ? XFADE : 0),
-}));
+// Each short, plus each of its scenes on its own in Studio (ids get the prefix, so scene names may repeat).
+const SHORTS: { id: string; prefix: string; story: Story; Comp: React.FC }[] = [
+  { id: "TitanicShort", prefix: "", story: titanic, Comp: TitanicShort },
+];
 
 export const RemotionRoot: React.FC = () => (
   <>
-    <Folder name="TitanicShort-Scenes">
-      {scenes.map((s) => (
-        <Composition
-          key={s.id}
-          id={s.id}
-          component={s.component}
-          width={W}
-          height={H}
-          fps={30}
-          durationInFrames={s.d}
-        />
-      ))}
-    </Folder>
-    <Composition
-      id="TitanicShort"
-      component={TitanicShort}
-      width={W}
-      height={H}
-      fps={30}
-      durationInFrames={TOTAL}
-    />
+    {SHORTS.map(({ id, prefix, story, Comp }) => (
+      <React.Fragment key={id}>
+        <Folder name={`${id}-Scenes`}>
+          {story.scenes.map((s, i) => (
+            <Composition
+              key={s.name}
+              id={prefix + s.name}
+              component={s.Comp}
+              width={W}
+              height={H}
+              fps={30}
+              durationInFrames={s.dur + (i < story.scenes.length - 1 ? XFADE : 0)}
+            />
+          ))}
+        </Folder>
+        <Composition id={id} component={Comp} width={W} height={H} fps={30} durationInFrames={story.total} />
+      </React.Fragment>
+    ))}
   </>
 );

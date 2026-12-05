@@ -1,11 +1,18 @@
 import {spawnSync} from "node:child_process";
 import {existsSync, mkdirSync, renameSync, unlinkSync, writeFileSync} from "node:fs";
-import {SOUNDS} from "../src/script.ts";
+import {resolve} from "node:path";
+import {pathToFileURL} from "node:url";
+import type {SoundCue} from "../src/story.ts";
+
+// Run: ELEVENLABS_API_KEY=... node scripts/gen-sound.ts [script.ts] [public dir]   (default: the Titanic short)
+const [script = "src/script.ts", pub = "public"] = process.argv.slice(2);
+const {SOUNDS} = (await import(pathToFileURL(resolve(script)).href)) as {SOUNDS: SoundCue[]};
+const dir = `${pub}/sound`;
 
 // Skips clips that already exist: delete a file to make it again.
-mkdirSync("public/sound", {recursive: true});
+mkdirSync(dir, {recursive: true});
 for (const s of SOUNDS) {
-  const out = `public/sound/${s.file}.mp3`;
+  const out = `${dir}/${s.file}.mp3`;
   if (existsSync(out)) continue;
   const call = (path: string, body: object) =>
     fetch(`https://api.elevenlabs.io/v1/${path}?output_format=mp3_44100_128`, {
@@ -32,7 +39,7 @@ const ffmpeg = (...args: string[]) => {
   return r.stderr;
 };
 for (const s of SOUNDS) {
-  const f = `public/sound/${s.file}.mp3`;
+  const f = `${dir}/${s.file}.mp3`;
   const log = ffmpeg("-i", f, "-af", "loudnorm=print_format=json", "-f", "null", "-");
   const num = (k: string) => Number(log.match(new RegExp(`"${k}" : "(-?[\\d.]+|-inf)"`))?.[1]);
   const gain = Math.min(-20 - num("input_i"), -1 - num("input_tp"));
@@ -50,7 +57,7 @@ for (const s of SOUNDS) {
 // Where each `hit` clip first gets loud (first 10 ms window at half the peak level), so TitanicShort can line it up.
 const hits: Record<string, number> = {};
 for (const s of SOUNDS.filter((x) => x.hit)) {
-  const r = spawnSync("npx", ["remotion", "ffmpeg", "-v", "error", "-i", `public/sound/${s.file}.mp3`, "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", "-f", "wav", "-"], {shell: true, maxBuffer: 1 << 26});
+  const r = spawnSync("npx", ["remotion", "ffmpeg", "-v", "error", "-i", `${dir}/${s.file}.mp3`, "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", "-f", "wav", "-"], {shell: true, maxBuffer: 1 << 26});
   if (r.status !== 0) throw new Error(`${s.file}: could not decode: ${r.stderr}`);
   const data = r.stdout.indexOf("data") + 8; // samples start after the WAV "data" chunk header
   const pcm = new Int16Array(Uint8Array.from(r.stdout.subarray(data, data + ((r.stdout.length - data) & ~1))).buffer);
@@ -64,5 +71,5 @@ for (const s of SOUNDS.filter((x) => x.hit)) {
   if (!(peak > 0)) throw new Error(`${s.file}: silent clip`);
   hits[s.file] = env.findIndex((v) => v >= peak / 2) / 100;
 }
-writeFileSync("public/sound/hits.json", JSON.stringify(hits, null, 1));
+writeFileSync(`${dir}/hits.json`, JSON.stringify(hits, null, 1));
 console.log("hits", hits);

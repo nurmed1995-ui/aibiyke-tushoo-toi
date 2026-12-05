@@ -29,7 +29,8 @@
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
-    "master": "remotion ffmpeg -y -i out/titanic-short.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 192k out/titanic-short-master.mp4"
+    "master": "remotion ffmpeg -y -i out/titanic-short.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k out/titanic-short-master.mp4",
+    "master:tontine": "remotion ffmpeg -y -i out/tontine-short.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k out/tontine-short-master.mp4"
   },
   "allowScripts": {
     "esbuild": false

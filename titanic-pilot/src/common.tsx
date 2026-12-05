@@ -478,6 +478,7 @@ export const Person: React.FC<{
   arms?: Arms;
   dress?: boolean;
   hat?: boolean;
+  baroque?: boolean; // c. 1700: tricorn, long coat and wig; fontange and wide skirt for women
 }> = ({
   x,
   y,
@@ -490,6 +491,7 @@ export const Person: React.FC<{
   arms = "down",
   dress = false,
   hat = false,
+  baroque = false,
 }) => {
   const f = useCurrentFrame();
   const t = f * 0.35 + phase;
@@ -547,13 +549,22 @@ export const Person: React.FC<{
         />
         {dress && (
           <path
-            d="M -14 -112 L 14 -112 L 34 -10 Q 0 -2 -34 -10 Z"
+            d={baroque ? "M -16 -112 L 16 -112 L 46 -2 Q 0 8 -46 -2 Z" : "M -14 -112 L 14 -112 L 34 -10 Q 0 -2 -34 -10 Z"}
             fill={color}
           />
         )}
+        {baroque && !dress && <path d="M -22 -112 L 22 -112 L 31 -52 L -31 -52 Z" fill={color} />}
+        {baroque && !dress && (
+          <>
+            <circle cx={-12} cy={-174} r={11} fill={color} />
+            <circle cx={12} cy={-174} r={11} fill={color} />
+          </>
+        )}
+        {baroque && dress && <path d="M -9 -194 L 9 -194 L 6 -224 L -6 -224 Z" fill={color} />}
         <rect x={-4} y={-172} width={8} height={10} fill={color} />
         <circle cx={0} cy={-184} r={14} fill={color} />
-        {hat && !dress && (
+        {hat && !dress && baroque && <path d="M -26 -190 L 26 -190 L 0 -208 Z" fill={color} />}
+        {hat && !dress && !baroque && (
           <path
             d="M -16 -192 L 16 -192 L 13 -196 L 9 -206 L -9 -206 L -13 -196 Z"
             fill={color}

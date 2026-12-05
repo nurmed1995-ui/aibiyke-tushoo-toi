@@ -3,11 +3,13 @@ import { Composition, Folder } from "remotion";
 import { H, W } from "./common";
 import type { Story } from "./Short";
 import { titanic, TitanicShort } from "./TitanicShort";
+import { tontine, TontineShort } from "./tontine/TontineShort";
 import { XFADE } from "./story";
 
 // Each short, plus each of its scenes on its own in Studio (ids get the prefix, so scene names may repeat).
 const SHORTS: { id: string; prefix: string; story: Story; Comp: React.FC }[] = [
   { id: "TitanicShort", prefix: "", story: titanic, Comp: TitanicShort },
+  { id: "TontineShort", prefix: "Tontine-", story: tontine, Comp: TontineShort },
 ];
 
 export const RemotionRoot: React.FC = () => (

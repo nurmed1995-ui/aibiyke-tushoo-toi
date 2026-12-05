@@ -1,7 +1,8 @@
 import React from "react";
 import { linearTiming, TransitionSeries } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
-import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+import { Audio } from "@remotion/media";
+import { AbsoluteFill, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Captions } from "./Captions";
 import { CLAMP, H, W } from "./common";
 import { BandScene } from "./scenes/Band";
@@ -12,6 +13,7 @@ import { IcebergScene } from "./scenes/Iceberg";
 import { OutroScene } from "./scenes/Outro";
 import { PanicScene } from "./scenes/Panic";
 import { UntilEndScene } from "./scenes/UntilEnd";
+import { LINES, SCENES, TOTAL, XFADE } from "./script";
 
 // Film look on top of everything: vignette plus flickering grain.
 const FilmLook: React.FC = () => {
@@ -43,73 +45,56 @@ const FilmLook: React.FC = () => {
   );
 };
 
+const COMPONENTS: Record<(typeof SCENES)[number]["name"], React.FC> = {
+  Hook: HookScene,
+  Iceberg: IcebergScene,
+  Panic: PanicScene,
+  Band: BandScene,
+  FootTap: FootTapScene,
+  UntilEnd: UntilEndScene,
+  Bill: BillScene,
+  Outro: OutroScene,
+};
+
 export const TitanicShort: React.FC = () => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      {/* Crossfades overlap by 15 frames, so every scene but the last is 15 frames longer; scene starts stay on the script timing. */}
+      {/* Crossfades overlap by XFADE frames, so every scene but the last runs XFADE longer; scene starts stay on the script timing. */}
       <AbsoluteFill
         style={{
-          opacity: interpolate(frame, [0, 8, 1785, 1800], [0, 1, 1, 0], CLAMP),
+          opacity: interpolate(frame, [0, 8, TOTAL - 15, TOTAL], [0, 1, 1, 0], CLAMP),
         }}
       >
         <TransitionSeries>
-          <TransitionSeries.Sequence name="Hook" durationInFrames={105}>
-            <HookScene />
-          </TransitionSeries.Sequence>
-          <TransitionSeries.Transition
-            presentation={fade()}
-            timing={linearTiming({ durationInFrames: 15 })}
-          />
-          <TransitionSeries.Sequence name="Iceberg" durationInFrames={225}>
-            <IcebergScene />
-          </TransitionSeries.Sequence>
-          <TransitionSeries.Transition
-            presentation={fade()}
-            timing={linearTiming({ durationInFrames: 15 })}
-          />
-          <TransitionSeries.Sequence name="Panic" durationInFrames={315}>
-            <PanicScene />
-          </TransitionSeries.Sequence>
-          <TransitionSeries.Transition
-            presentation={fade()}
-            timing={linearTiming({ durationInFrames: 15 })}
-          />
-          <TransitionSeries.Sequence name="Band" durationInFrames={315}>
-            <BandScene />
-          </TransitionSeries.Sequence>
-          <TransitionSeries.Transition
-            presentation={fade()}
-            timing={linearTiming({ durationInFrames: 15 })}
-          />
-          <TransitionSeries.Sequence name="FootTap" durationInFrames={165}>
-            <FootTapScene />
-          </TransitionSeries.Sequence>
-          <TransitionSeries.Transition
-            presentation={fade()}
-            timing={linearTiming({ durationInFrames: 15 })}
-          />
-          <TransitionSeries.Sequence name="UntilEnd" durationInFrames={315}>
-            <UntilEndScene />
-          </TransitionSeries.Sequence>
-          <TransitionSeries.Transition
-            presentation={fade()}
-            timing={linearTiming({ durationInFrames: 15 })}
-          />
-          <TransitionSeries.Sequence name="Bill" durationInFrames={315}>
-            <BillScene />
-          </TransitionSeries.Sequence>
-          <TransitionSeries.Transition
-            presentation={fade()}
-            timing={linearTiming({ durationInFrames: 15 })}
-          />
-          <TransitionSeries.Sequence name="Outro" durationInFrames={150}>
-            <OutroScene />
-          </TransitionSeries.Sequence>
+          {SCENES.map((s, i) => {
+            const Comp = COMPONENTS[s.name];
+            return (
+              <React.Fragment key={s.name}>
+                {i > 0 && (
+                  <TransitionSeries.Transition
+                    presentation={fade()}
+                    timing={linearTiming({ durationInFrames: XFADE })}
+                  />
+                )}
+                <TransitionSeries.Sequence
+                  name={s.name}
+                  durationInFrames={s.dur + (i < SCENES.length - 1 ? XFADE : 0)}
+                >
+                  <Comp />
+                </TransitionSeries.Sequence>
+              </React.Fragment>
+            );
+          })}
         </TransitionSeries>
       </AbsoluteFill>
       <FilmLook />
       <Captions />
+      {LINES.map((l, i) => (
+        <Sequence key={i} name={`VO ${i}`} from={l.from} layout="none">
+          <Audio src={staticFile(`vo/${String(i).padStart(2, "0")}.mp3`)} />
+        </Sequence>
+      ))}
     </AbsoluteFill>
   );
 };

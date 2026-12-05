@@ -26,18 +26,18 @@ const Table: React.FC = () => (
   </svg>
 );
 
-// 45–55 s: the letter from the agency. Death's eyes appear in the dark, angry.
+// 49–59 s: the letter from the agency. Death's eyes appear in the dark, angry.
 export const BillScene: React.FC = () => {
   const f = useCurrentFrame();
   const eyes = mixEyes(
     EYES.neutral,
     EYES.angry,
-    interpolate(f, [190, 215], [0, 1], CLAMP),
+    interpolate(f, [230, 255], [0, 1], CLAMP),
   );
-  const dim = interpolate(f, [260, 290], [1, 0.45], CLAMP);
+  const dim = interpolate(f, [265, 295], [1, 0.45], CLAMP);
   return (
     <Scene>
-      <Focus frames={[100, 118, 150, 172]} x={510} y={760} scale={1.5}>
+      <Focus frames={[140, 158, 215, 238]} x={510} y={760} scale={1.5}>
         <Layer depth={0.5} dur={300}>
           <Table />
         </Layer>
@@ -99,8 +99,8 @@ export const BillScene: React.FC = () => {
                   textAlign: "center",
                   padding: "8px 0",
                   rotate: "-6deg",
-                  opacity: interpolate(f, [100, 108], [0, 1], CLAMP),
-                  scale: interpolate(f, [100, 110], [1.6, 1], {
+                  opacity: interpolate(f, [150, 158], [0, 1], CLAMP),
+                  scale: interpolate(f, [150, 160], [1.6, 1], {
                     ...CLAMP,
                     easing: EASE,
                   }),
@@ -113,7 +113,7 @@ export const BillScene: React.FC = () => {
         </Layer>
       </Focus>
       <AbsoluteFill
-        style={{ opacity: interpolate(f, [150, 185], [0, dim], CLAMP) }}
+        style={{ opacity: interpolate(f, [195, 225], [0, dim], CLAMP) }}
       >
         <Death
           id="d7"

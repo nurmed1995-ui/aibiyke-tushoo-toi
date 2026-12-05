@@ -3,7 +3,7 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { CLAMP, Deck, Lamp, Layer, NoteStream, Scene, Sky } from "../common";
 import { Death, EYES, mixEyes } from "../characters";
 
-// 30–35 s: the joke beat. Death taps along, then glances at us, a bit embarrassed.
+// 35–40 s: the joke beat. Death taps along, then glances at us, a bit embarrassed.
 export const FootTapScene: React.FC = () => {
   const f = useCurrentFrame();
   const tap = Math.abs(Math.sin((f / 15) * Math.PI));

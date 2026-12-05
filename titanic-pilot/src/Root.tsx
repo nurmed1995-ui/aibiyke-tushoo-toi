@@ -9,18 +9,15 @@ import { IcebergScene } from "./scenes/Iceberg";
 import { OutroScene } from "./scenes/Outro";
 import { PanicScene } from "./scenes/Panic";
 import { UntilEndScene } from "./scenes/UntilEnd";
+import { SCENES, TOTAL, XFADE } from "./script";
 import { TitanicShort } from "./TitanicShort";
 
-const scenes = [
-  { id: "Hook", component: HookScene, d: 105 },
-  { id: "Iceberg", component: IcebergScene, d: 225 },
-  { id: "Panic", component: PanicScene, d: 315 },
-  { id: "Band", component: BandScene, d: 315 },
-  { id: "FootTap", component: FootTapScene, d: 165 },
-  { id: "UntilEnd", component: UntilEndScene, d: 315 },
-  { id: "Bill", component: BillScene, d: 315 },
-  { id: "Outro", component: OutroScene, d: 150 },
-];
+const COMPS = { HookScene, IcebergScene, PanicScene, BandScene, FootTapScene, UntilEndScene, BillScene, OutroScene };
+const scenes = SCENES.map((s, i) => ({
+  id: s.name,
+  component: COMPS[`${s.name}Scene`],
+  d: s.dur + (i < SCENES.length - 1 ? XFADE : 0),
+}));
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -43,7 +40,7 @@ export const RemotionRoot: React.FC = () => (
       width={W}
       height={H}
       fps={30}
-      durationInFrames={1800}
+      durationInFrames={TOTAL}
     />
   </>
 );

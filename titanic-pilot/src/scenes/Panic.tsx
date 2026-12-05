@@ -107,7 +107,7 @@ const Rocket: React.FC<{ at: number; x: number }> = ({ at, x }) => {
   );
 };
 
-// 10–20 s: chaos and distress rockets, then silence on Death's face, then music.
+// 16–25 s: chaos and distress rockets, then silence on Death's face, then music.
 export const PanicScene: React.FC = () => {
   const f = useCurrentFrame();
   return (

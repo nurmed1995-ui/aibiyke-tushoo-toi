@@ -14,7 +14,7 @@ import {
 } from "../common";
 import { Death, EYES, mixEyes } from "../characters";
 
-// 55–60 s: Death walks into the dark; the music keeps going. Ends near the opening shot for a loop.
+// 59–64 s: Death walks into the dark; the music keeps going. Ends near the opening shot for a loop.
 export const OutroScene: React.FC = () => {
   const f = useCurrentFrame();
   const t = interpolate(f, [0, 140], [0, 1], CLAMP);

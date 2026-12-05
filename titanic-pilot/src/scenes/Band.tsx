@@ -34,13 +34,13 @@ const Wall: React.FC = () => (
   </svg>
 );
 
-// 20–30 s: the band plays under the lamp; the crowd slowly calms.
+// 25–35 s: the band plays under the lamp; the crowd slowly calms.
 export const BandScene: React.FC = () => {
   const f = useCurrentFrame();
   const calm = interpolate(f, [0, 220], [1, 0.15], CLAMP);
   return (
     <Scene>
-      <Focus frames={[78, 108, 180, 210]} x={540} y={1000} scale={1.6} ty={860}>
+      <Focus frames={[63, 93, 170, 200]} x={540} y={1000} scale={1.6} ty={860}>
         <Layer depth={0.2} dur={300}>
           <Sky seed="s4" horizon={600} />
         </Layer>
@@ -95,8 +95,8 @@ export const BandScene: React.FC = () => {
         style={{
           alignItems: "center",
           paddingTop: 300,
-          opacity: interpolate(f, [80, 96, 170, 186], [0, 1, 1, 0], CLAMP),
-          translate: interpolate(f, [80, 100], ["0px 20px", "0px 0px"], {
+          opacity: interpolate(f, [65, 81, 165, 180], [0, 1, 1, 0], CLAMP),
+          translate: interpolate(f, [65, 85], ["0px 20px", "0px 0px"], {
             ...CLAMP,
             easing: EASE,
           }),

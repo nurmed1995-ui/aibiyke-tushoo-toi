@@ -33,7 +33,7 @@ const Boat: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => (
   </svg>
 );
 
-// 35–45 s: the ship lists, the last boat leaves, the band keeps playing.
+// 40–49 s: the ship lists, the last boat leaves, the band keeps playing.
 export const UntilEndScene: React.FC = () => {
   const f = useCurrentFrame();
   const tilt = interpolate(f, [0, 300], [4, 11], CLAMP);
@@ -42,7 +42,7 @@ export const UntilEndScene: React.FC = () => {
   const away = interpolate(f, [150, 300], [0, 1], CLAMP);
   return (
     <Scene>
-      <Focus frames={[80, 100, 150, 175]} x={370} y={1150} scale={1.6}>
+      <Focus frames={[65, 85, 135, 160]} x={370} y={1150} scale={1.6}>
         <AbsoluteFill style={{ rotate: `${tilt}deg`, scale: 1.3 }}>
           <Layer depth={0.2} dur={300}>
             <Sky seed="s6" horizon={1000} />

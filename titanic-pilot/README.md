@@ -23,6 +23,8 @@ npx remotion render TitanicShort out/titanic-short.mp4
 ## Before publishing
 
 - No voiceover yet: add it as `public/vo.mp3` and an `<Audio>` in `TitanicShort.tsx`, then retime `LINES`.
-- Check facts against sources: collision time, Hartley's age, the death toll, the uniform bill
-  (C. W. & F. N. Black to Andrew Hume, father of J. L. "Jock" Hume).
+- Facts checked (Dec 2026): 11:40 PM collision, sank 2:20 AM (2 h 40 min); about 1,500 dead;
+  Hartley born 2 June 1878, so 33; eight musicians, none survived; C. W. & F. N. Black sent
+  Andrew Hume a bill for his son J. L. "Jock" Hume's uniform (sources disagree on the amount,
+  so the video shows none).
 - Fonts: Inter and Caladea are taken from the system; install them if Studio falls back to other fonts.

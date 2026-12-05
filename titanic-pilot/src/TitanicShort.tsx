@@ -13,7 +13,7 @@ import { IcebergScene } from "./scenes/Iceberg";
 import { OutroScene } from "./scenes/Outro";
 import { PanicScene } from "./scenes/Panic";
 import { UntilEndScene } from "./scenes/UntilEnd";
-import { LINES, SCENES, TOTAL, XFADE } from "./script";
+import { LINES, SCENES, sceneStart, SOUNDS, TOTAL, XFADE } from "./script";
 
 // Film look on top of everything: vignette plus flickering grain.
 const FilmLook: React.FC = () => {
@@ -56,6 +56,29 @@ const COMPONENTS: Record<(typeof SCENES)[number]["name"], React.FC> = {
   Outro: OutroScene,
 };
 
+// Music dips while Death speaks: 1 away from the voice, 0.4 under it, with a 10-frame ramp.
+const duck = (f: number) => {
+  const gap = Math.min(...LINES.map((l) => Math.max(l.from - f, f - l.to, 0)));
+  return interpolate(gap, [0, 10], [0.4, 1], CLAMP);
+};
+
+const Sound: React.FC<{ s: (typeof SOUNDS)[number]; from: number }> = ({ s, from }) => {
+  const music = s.kind === "music";
+  const len = s.len ?? Math.round(s.sec * 30);
+  return (
+    <Sequence name={s.file} from={from} durationInFrames={len} layout="none">
+      <Audio
+        src={staticFile(`sound/${s.file}.mp3`)}
+        volume={(f) =>
+          music
+            ? s.vol * duck(from + f) * interpolate(f, [0, 12, len - 10, len], [0, 1, 1, 0], CLAMP)
+            : s.vol
+        }
+      />
+    </Sequence>
+  );
+};
+
 export const TitanicShort: React.FC = () => {
   const frame = useCurrentFrame();
   return (
@@ -90,6 +113,12 @@ export const TitanicShort: React.FC = () => {
       </AbsoluteFill>
       <FilmLook />
       <Captions />
+      {SOUNDS.flatMap((s) =>
+        [s.at].flat().map((at) => {
+          const from = sceneStart(s.scene) + at;
+          return <Sound key={`${s.file}-${at}`} s={s} from={from} />;
+        }),
+      )}
       {LINES.map((l, i) => (
         <Sequence key={i} name={`VO ${i}`} from={l.from} layout="none">
           <Audio src={staticFile(`vo/${String(i).padStart(2, "0")}.mp3`)} />

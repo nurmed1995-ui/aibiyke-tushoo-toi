@@ -10,6 +10,7 @@ meant to lock timing, framing and the script before the final hand-drawn art goe
 npm i
 npx remotion studio      # preview and edit
 npx remotion render TitanicShort out/titanic-short.mp4
+npm run master           # loudness to YouTube's −14 LUFS: out/titanic-short-master.mp4
 ```
 
 ## Structure
@@ -21,6 +22,9 @@ npx remotion render TitanicShort out/titanic-short.mp4
 - `src/script.ts`: scene lengths and the English script; each line starts at a frame inside its scene, captions end with the voice clip
 - `src/Captions.tsx`: draws the captions
 - `scripts/gen-vo.ts`: makes `public/vo/NN.mp3` and `durations.json` with ElevenLabs (voice "George")
+- `scripts/gen-sound.ts`: makes the music and sound effects in `public/sound/` from `SOUNDS` in `script.ts`,
+  then levels them to about −20 LUFS. It skips clips that exist: delete one to make it again. Music comes
+  from ElevenLabs Music if the key has that permission, otherwise from the sound effects model.
 
 ## Before publishing
 
